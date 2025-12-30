@@ -4,7 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { ClientToServerEvents, ServerToClientEvents } from '@/types';
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:7860';
+const getSocketUrl = () => {
+  if (typeof window !== 'undefined') {
+    // If we're in production (not localhost), use the current origin
+    if (!window.location.hostname.includes('localhost')) {
+      return window.location.origin;
+    }
+  }
+  return process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:7860';
+};
+
+const SOCKET_URL = getSocketUrl();
 
 export const useSocket = () => {
   const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
